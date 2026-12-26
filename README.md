@@ -23,6 +23,8 @@ Then open http://localhost:3000
 |---|---|---|
 | `GEMINI_API_KEY` | yes | Google Gemini API key (get one free from Google AI Studio) |
 | `GEMINI_MODEL` | optional | Primary model (default `gemini-3.8-flash`, with automatic fallback models) |
+| `JANNATI_OWNER` | optional | Owner/creator name Jannati states when asked (default `Mohammed Arafat`) |
+| `JANNATI_VERSION` | optional | Version Jannati states when asked (default `2`) |
 | `PORT` | optional | Port (default 3000) |
 
 **Never commit your API key.** They belong only
@@ -42,7 +44,9 @@ A `render.yaml` blueprint is included.
 ## Features
 
 - Bangla-first chat with markdown rendering, dark/light theme, sidebar history
-- Hands-free voice mode: speak Bangla → Jannati replies aloud → listens again
+- Knows her owner/creator (Mohammed Arafat) and version (Version 2) and states them when asked
+- Opens and reads links/websites you share (or a bare domain name) and answers from the page, with SSRF protection against private/local addresses
+- Hands-free voice mode: speak Bangla → Jannati replies aloud → listens again; prefers natural Google/neural Bengali voices and lets you pick a voice in the sidebar
 - Web research with source links when a question needs current information
 - Automatic fallback across Gemini Flash models if one is busy/out of quota
 - Public chat for everyone (no password), protected by per-IP rate limits (20 messages / 10 min) and a global daily cap so one visitor cannot burn the API quota; installable as a PWA

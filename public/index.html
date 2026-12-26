@@ -83,7 +83,11 @@ header{display:flex;align-items:center;gap:6px;padding:10px 14px}
   <button class="newbtn" onclick="newChat()">＋ নতুন চ্যাট</button>
   <h4>আগের কথা</h4>
   <div class="hist" id="hist"></div>
-  <div class="sidefoot">তোমার নিজস্ব AI assistant<br>শুধু তোমার জন্য · Version 2</div>
+  <div class="sidefoot">মালিক ও স্রষ্টা: Mohammed Arafat<br>সবার জন্য উন্মুক্ত · Version 2
+    <label style="display:block;margin-top:10px">🔊 Voice বেছে নাও
+      <select id="voiceSel" style="width:100%;margin-top:4px;padding:8px;border-radius:10px;background:var(--panel2);color:var(--text);border:1px solid var(--line)"></select>
+    </label>
+  </div>
 </aside>
 <main>
   <header>
@@ -103,7 +107,7 @@ header{display:flex;align-items:center;gap:6px;padding:10px 14px}
         <button class="chip" onclick="ask(this.dataset.q)" data-q="আজকের জন্য একটা সুন্দর reel-এর আইডিয়া দাও"><span>💡</span>Reel-এর আইডিয়া দাও</button>
         <button class="chip" onclick="ask(this.dataset.q)" data-q="আমার business বাড়ানোর সেরা উপায়গুলো research করে বলো"><span>📈</span>Business বাড়ানোর উপায়</button>
         <button class="chip" onclick="ask(this.dataset.q)" data-q="একটা product-এর জন্য সুন্দর Bengali caption লিখে দাও, আমি product-এর নাম বলছি"><span>✍️</span>Caption লিখে দাও</button>
-        <button class="chip" onclick="ask(this.dataset.q)" data-q="আমার পরিচয় সম্পর্কে তুমি যা জানো বলো"><span>🌸</span>আমার সম্পর্কে বলো</button>
+        <button class="chip" onclick="ask(this.dataset.q)" data-q="তোমার মালিক কে আর তোমার version কত?"><span>🌸</span>তোমার মালিক কে?</button>
       </div>
     </section>
     <div id="chat"></div>
@@ -208,48 +212,74 @@ function cleanForSpeech(s){return s
   .replace(/[*#`_>•]/g,'')
   .replace(/\s+/g,' ').trim().slice(0,1600);}
 let ttsDoneCb=null;
-/* Pick the most natural female Bengali voice the device offers. */
-function pickVoice(){
-  const voices=speechSynthesis.getVoices();if(!voices.length)return null;
-  const female=/female|woman|মহিলা|নারী|zira|samantha|veena|priya|ananya|kajal|swara/i;
-  const male=/\bmale\b|\bman\b|পুরুষ|david|ravi|hemant/i;
-  let best=null,bestScore=-1e9;
-  for(const v of voices){
-    const lang=(v.lang||'').toLowerCase().replace('_','-'),name=(v.name||'').toLowerCase();
-    let sc=0;
-    if(lang==='bn-bd')sc+=100;else if(lang==='bn-in')sc+=80;else if(lang.startsWith('bn'))sc+=60;
-    else if(lang.startsWith('hi'))sc+=5;else continue;
-    if(female.test(name))sc+=40;
-    if(male.test(name))sc-=60;
-    if(/natural|neural|wavenet|premium|enhanced|google/.test(name))sc+=25;
-    if(/network|online/.test(name))sc+=10;
-    if(v.localService)sc-=5;
-    if(sc>bestScore){bestScore=sc;best=v;}
-  }
-  return best;
+/* Natural voice: preload the device voice list (it is often empty on the
+   first speak, which fell back to a robotic default), prefer Google /
+   neural Bengali voices, avoid known robotic engines, and let the user
+   pick a voice in the sidebar (remembered). */
+function voiceScore(v){
+  const lang=(v.lang||'').toLowerCase().replace('_','-'),name=(v.name||'').toLowerCase();
+  let sc=0;
+  if(lang==='bn-bd')sc+=100;else if(lang==='bn-in')sc+=85;else if(lang.startsWith('bn'))sc+=65;
+  else if(lang.startsWith('hi'))sc+=5;else return -1e9;
+  if(/google/.test(name))sc+=45;                       /* Google TTS Bengali = most natural on Android */
+  if(/natural|neural|wavenet|premium|enhanced|online|network/.test(name))sc+=30;
+  if(/female|woman|মহিলা|নারী|veena|priya|ananya|kajal|swara|zira|samantha/.test(name))sc+=25;
+  if(/\bmale\b|\bman\b|পুরুষ|david|ravi|hemant/.test(name))sc-=60;
+  if(/espeak|festival|flite|pico|compact|eloquence/.test(name))sc-=80;  /* robotic engines */
+  if(!v.localService)sc+=10;                           /* network voices sound human */
+  return sc;
 }
-if('speechSynthesis' in window)speechSynthesis.onvoiceschanged=()=>{};
+function rankedVoices(){
+  if(!('speechSynthesis' in window))return[];
+  return speechSynthesis.getVoices().map(v=>[voiceScore(v),v]).filter(x=>x[0]>-1e8)
+    .sort((a,b)=>b[0]-a[0]).map(x=>x[1]);
+}
+function pickVoice(){
+  const list=rankedVoices();if(!list.length)return null;
+  const saved=localStorage.getItem('jn_voice');
+  return list.find(v=>v.name===saved)||list[0];
+}
+function fillVoiceSelect(){
+  const sel=document.getElementById('voiceSel');if(!sel)return;
+  const list=rankedVoices();
+  sel.innerHTML=list.length?'':'<option>Device-এ Bengali voice নেই</option>';
+  list.forEach(v=>{const o=document.createElement('option');o.value=v.name;
+    o.textContent=v.name+' ('+v.lang+')';sel.appendChild(o);});
+  const best=pickVoice();if(best)sel.value=best.name;
+  sel.onchange=()=>{localStorage.setItem('jn_voice',sel.value);speak('আসসালামু আলাইকুম, আমি জান্নাতি। এই গলায় কথা বলব।');};
+}
+function ensureVoices(cb){
+  if(!('speechSynthesis' in window)||speechSynthesis.getVoices().length){cb();return;}
+  let done=false;const go=()=>{if(!done){done=true;fillVoiceSelect();cb();}};
+  speechSynthesis.onvoiceschanged=go;setTimeout(go,1200);
+}
+if('speechSynthesis' in window){speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=fillVoiceSelect;}
 function speak(text,done){
   ttsDoneCb=done||null;const t=cleanForSpeech(text);if(!t){if(done)done();return;}
   if(native()&&native().speak){setStatus('🔊 জান্নাতি বলছে...');native().speak(t);return;}
   if(!('speechSynthesis' in window)){if(done)done();return;}
-  speechSynthesis.cancel();
-  const voice=pickVoice();
-  /* Sentence-by-sentence queue sounds far less robotic than one long block. */
-  const chunks=t.match(/[^।.!?\n]+[।.!?]?/g)||[t];
-  let pending=chunks.length;
-  const finish=()=>{if(--pending<=0){setStatus('');if(ttsDoneCb){const c=ttsDoneCb;ttsDoneCb=null;c();}}};
-  chunks.forEach(chunk=>{
-    const u=new SpeechSynthesisUtterance(chunk.trim());
-    u.lang=(voice&&voice.lang)||'bn-BD';
-    if(voice)u.voice=voice;
-    u.pitch=1.12;   /* warm feminine tone */
-    u.rate=0.92;    /* slightly slow, natural Bangla pace */
-    u.volume=1;
-    u.onend=u.onerror=finish;
-    speechSynthesis.speak(u);
+  ensureVoices(()=>{
+    speechSynthesis.cancel();
+    const voice=pickVoice();
+    /* Longer natural chunks (~200 chars at clause boundaries) keep human
+       prosody; chopping every sentence sounded robotic. */
+    const parts=t.match(/[^।.!?\n]+[।.!?]?/g)||[t];const chunks=[];let cur='';
+    for(const p of parts){if((cur+' '+p).trim().length>200&&cur){chunks.push(cur.trim());cur=p;}else cur+=' '+p;}
+    if(cur.trim())chunks.push(cur.trim());
+    let pending=chunks.length;
+    const finish=()=>{if(--pending<=0){setStatus('');if(ttsDoneCb){const c=ttsDoneCb;ttsDoneCb=null;c();}}};
+    chunks.forEach(chunk=>{
+      const u=new SpeechSynthesisUtterance(chunk);
+      u.lang=(voice&&voice.lang)||'bn-BD';
+      if(voice)u.voice=voice;
+      u.pitch=1.05;   /* near-natural pitch; 1.12 sounded artificial */
+      u.rate=0.96;    /* calm, natural Bangla pace */
+      u.volume=1;
+      u.onend=u.onerror=finish;
+      speechSynthesis.speak(u);
+    });
+    setStatus('🔊 জান্নাতি বলছে...');
   });
-  setStatus('🔊 জান্নাতি বলছে...');
 }
 window.__jnOnTtsDone=function(){setStatus('');if(ttsDoneCb){const c=ttsDoneCb;ttsDoneCb=null;c();}};
 function stopSpeak(){if(native()&&native().stopSpeak)native().stopSpeak();if('speechSynthesis' in window)speechSynthesis.cancel();ttsDoneCb=null;}
@@ -302,7 +332,7 @@ function toggleTts(){ttsOn=!ttsOn;localStorage.setItem('jn_tts',ttsOn?'1':'0');i
 let promptEv=null;
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();promptEv=e;document.getElementById('installBtn').style.display='block';});
 document.getElementById('installBtn').onclick=async()=>{if(promptEv){promptEv.prompt();await promptEv.userChoice;promptEv=null;document.getElementById('installBtn').style.display='none';}};
-renderHistory();updateVoiceUI();grow();
+renderHistory();updateVoiceUI();grow();fillVoiceSelect();
 </script>
 </body>
 </html>
