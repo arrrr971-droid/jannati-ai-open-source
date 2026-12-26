@@ -1,0 +1,14 @@
+services:
+  - type: web
+    name: jannati
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: node server.js
+    envVars:
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: JANNATI_PASSWORD
+        sync: false
+      - key: JANNATI_OWNER_PROFILE
+        sync: false

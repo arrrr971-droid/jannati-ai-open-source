@@ -1,0 +1,12 @@
+{
+  "name": "jannati-ai",
+  "version": "2.0.0",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "license": "MIT",
+  "description": "Jannati — a standalone Bangla AI assistant (Gemini-powered, zero dependencies)"
+}
