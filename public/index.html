@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>জান্নাতি — Jannati AI</title>
+<link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#131314">
+<link rel="icon" href="/icon.svg">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--bg:#131314;--panel:#1e1f20;--panel2:#282a2c;--text:#e3e3e3;--muted:#9aa0a6;--line:#333537;--user:#2b3a55;--accent:#8ab4f8}
+body.light{--bg:#fff;--panel:#f0f4f9;--panel2:#e9eef6;--text:#1f1f1f;--muted:#5f6368;--line:#e0e3e7;--user:#d3e3fd;--accent:#0b57d0}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Bengali",sans-serif;display:flex;overflow:hidden}
+/* sidebar */
+#side{width:272px;flex:0 0 272px;background:var(--panel);padding:14px 12px;display:flex;flex-direction:column;gap:6px;transition:transform .25s ease,margin .25s ease;z-index:60}
+#side.hide{margin-left:-272px}
+#overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:55}
+#overlay.show{display:block}
+.closebtn{margin-left:auto}
+.brand{display:flex;align-items:center;gap:10px;padding:6px 8px 14px;font-size:20px;font-weight:600}
+.brand img{width:36px;height:36px;border-radius:50%}
+.newbtn{display:flex;align-items:center;gap:10px;background:var(--panel2);color:var(--text);border:0;border-radius:999px;padding:12px 16px;font-size:15px;cursor:pointer;text-align:left}
+.side h4{margin:16px 8px 6px;color:var(--muted);font-size:12px;font-weight:600}
+.hist{overflow-y:auto;flex:1}
+.hist button{display:block;width:100%;background:none;border:0;color:var(--text);text-align:left;padding:10px 12px;border-radius:999px;font-size:14px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hist button:hover{background:var(--panel2)}
+.sidefoot{color:var(--muted);font-size:12px;padding:8px;line-height:1.5}
+/* main */
+main{flex:1;display:flex;flex-direction:column;min-width:0;height:100dvh}
+header{display:flex;align-items:center;gap:6px;padding:10px 14px}
+.iconbtn{background:none;border:0;color:var(--text);width:42px;height:42px;border-radius:50%;font-size:20px;cursor:pointer}
+.iconbtn:hover{background:var(--panel2)}
+.iconbtn.on{background:var(--accent);color:#fff}
+.title{font-size:18px;font-weight:600}
+.title small{display:block;font-size:11px;color:var(--muted);font-weight:400}
+.spacer{flex:1}
+#scroll{flex:1;overflow-y:auto;padding:10px 16px 24px}
+.inner{max-width:760px;margin:0 auto}
+#hello{padding:7vh 4px 10px}
+#hello h1{font-size:clamp(34px,8vw,54px);line-height:1.25;margin:0;font-weight:600;background:linear-gradient(74deg,#4285f4,#9b72cb,#d96570);-webkit-background-clip:text;background-clip:text;color:transparent}
+#hello p{font-size:clamp(22px,5vw,34px);color:var(--muted);margin:6px 0 34px;font-weight:500}
+.chips{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.chip{background:var(--panel);border:0;color:var(--text);border-radius:18px;padding:16px;text-align:left;font-size:15px;line-height:1.5;cursor:pointer;min-height:104px;display:flex;flex-direction:column;justify-content:space-between;gap:18px}
+.chip:hover{background:var(--panel2)}
+.chip span{font-size:22px}
+.msg{display:flex;gap:12px;margin:26px 0;line-height:1.75;font-size:16px}
+.msg .ava{flex:0 0 34px;width:34px;height:34px;border-radius:50%;object-fit:cover;margin-top:2px}
+.msg.me{justify-content:flex-end}
+.msg.me .bubble{background:var(--user);border-radius:24px 24px 6px 24px;padding:10px 18px;max-width:82%;white-space:pre-wrap;word-break:break-word}
+.msg.her .bubble{flex:1;min-width:0;word-break:break-word}
+.bubble p{margin:0 0 12px}.bubble ul,.bubble ol{margin:6px 0 14px;padding-left:22px}
+.bubble code{background:var(--panel2);padding:2px 6px;border-radius:6px;font-size:14px}
+.bubble pre{background:var(--panel);padding:14px;border-radius:14px;overflow-x:auto}
+.bubble pre code{background:none;padding:0}
+.bubble a{color:var(--accent)}
+.bubble h3{margin:18px 0 8px;font-size:18px}
+.acts button{background:none;border:0;color:var(--muted);cursor:pointer;font-size:15px;padding:4px 8px 4px 0}
+.dots span{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--muted);margin-right:5px;animation:b 1.2s infinite}
+.dots span:nth-child(2){animation-delay:.15s}.dots span:nth-child(3){animation-delay:.3s}
+@keyframes b{0%,60%,100%{transform:translateY(0);opacity:.4}30%{transform:translateY(-6px);opacity:1}}
+/* composer */
+#compwrap{padding:6px 14px calc(12px + env(safe-area-inset-bottom))}
+#comp{max-width:760px;margin:0 auto;background:var(--panel);border:1px solid var(--line);border-radius:28px;padding:8px 8px 8px 20px;display:flex;align-items:flex-end;gap:4px}
+#comp:focus-within{border-color:var(--muted)}
+#inp{flex:1;background:none;border:0;outline:0;color:var(--text);font:inherit;font-size:16px;resize:none;max-height:140px;padding:10px 0;line-height:1.5}
+#inp::placeholder{color:var(--muted)}
+.cbtn{flex:0 0 44px;width:44px;height:44px;border-radius:50%;border:0;background:none;color:var(--text);font-size:20px;cursor:pointer}
+.cbtn:hover{background:var(--panel2)}
+.cbtn.on{background:#d93025;color:#fff;animation:pulse 1.4s infinite}
+#send{background:var(--accent);color:#fff;display:none}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(217,48,37,.5)}100%{box-shadow:0 0 0 14px rgba(217,48,37,0)}}
+.hint{max-width:760px;margin:8px auto 0;text-align:center;color:var(--muted);font-size:12px}
+#vstatus{display:none;max-width:760px;margin:0 auto 8px;text-align:center;color:var(--accent);font-size:14px}
+@media(max-width:760px){#side{position:fixed;top:0;bottom:0;left:0;height:100dvh;box-shadow:0 0 40px rgba(0,0,0,.4);transform:translateX(-105%)}#side.open{transform:translateX(0)}#side.hide{margin-left:0}#hello{padding-top:4vh}}
+</style>
+</head>
+<body>
+<div id="overlay" onclick="closeSide()"></div>
+<aside id="side">
+  <div class="brand"><img src="/icon.svg" alt="">জান্নাতি<button type="button" class="iconbtn closebtn" onclick="closeSide()" aria-label="বন্ধ করো">✕</button></div>
+  <button class="newbtn" onclick="newChat()">＋ নতুন চ্যাট</button>
+  <h4>আগের কথা</h4>
+  <div class="hist" id="hist"></div>
+  <div class="sidefoot">তোমার নিজস্ব AI assistant<br>শুধু তোমার জন্য · Version 2</div>
+</aside>
+<main>
+  <header>
+    <button type="button" class="iconbtn" id="menuBtn" onclick="toggleSide()" aria-label="মেনু">☰</button>
+    <div class="title">জান্নাতি<small id="subtitle">তোমার AI assistant</small></div>
+    <div class="spacer"></div>
+    <button class="iconbtn" id="voiceModeBtn" onclick="toggleVoiceMode()" title="Hands-free voice" aria-label="Hands-free voice">🎙️</button>
+    <button class="iconbtn" id="ttsBtn" onclick="toggleTts()" title="উত্তর শোনা" aria-label="উত্তর শোনা">🔊</button>
+    <button class="iconbtn" onclick="toggleTheme()" title="Dark / Light" aria-label="থিম">◐</button>
+    <button class="iconbtn" id="installBtn" style="display:none" title="App install">⬇</button>
+  </header>
+  <div id="scroll"><div class="inner">
+    <section id="hello">
+      <h1>আসসালামু আলাইকুম</h1>
+      <p>আজ আমি তোমাকে কীভাবে সাহায্য করতে পারি?</p>
+      <div class="chips">
+        <button class="chip" onclick="ask(this.dataset.q)" data-q="আজকের জন্য একটা সুন্দর reel-এর আইডিয়া দাও"><span>💡</span>Reel-এর আইডিয়া দাও</button>
+        <button class="chip" onclick="ask(this.dataset.q)" data-q="আমার business বাড়ানোর সেরা উপায়গুলো research করে বলো"><span>📈</span>Business বাড়ানোর উপায়</button>
+        <button class="chip" onclick="ask(this.dataset.q)" data-q="একটা product-এর জন্য সুন্দর Bengali caption লিখে দাও, আমি product-এর নাম বলছি"><span>✍️</span>Caption লিখে দাও</button>
+        <button class="chip" onclick="ask(this.dataset.q)" data-q="আমার পরিচয় সম্পর্কে তুমি যা জানো বলো"><span>🌸</span>আমার সম্পর্কে বলো</button>
+      </div>
+    </section>
+    <div id="chat"></div>
+  </div></div>
+  <div id="compwrap">
+    <div id="vstatus"></div>
+    <div id="comp">
+      <textarea id="inp" rows="1" placeholder="জান্নাতিকে কিছু জিজ্ঞেস করো..."></textarea>
+      <button class="cbtn" id="micBtn" onclick="toggleMic()" title="বাংলায় বলো" aria-label="মাইক">🎤</button>
+      <button class="cbtn" id="send" onclick="send()" aria-label="পাঠাও">➤</button>
+    </div>
+    <div class="hint">জান্নাতি ভুল করতে পারে · গুরুত্বপূর্ণ তথ্য যাচাই করে নিও · 🎙️ চাপলে hands-free কথা হবে</div>
+  </div>
+</main>
+<script>
+const HISTORY=JSON.parse(localStorage.getItem('jn_history')||'[]');
+const CSRF='';
+localStorage.removeItem('jn_pass');
+const chat=document.getElementById('chat'),inp=document.getElementById('inp'),scrollEl=document.getElementById('scroll');
+let ttsOn=localStorage.getItem('jn_tts')!=='0', voiceMode=false, listening=false, busy=false, recog=null;
+if(localStorage.getItem('jn_theme')==='light'||(!localStorage.getItem('jn_theme')&&matchMedia('(prefers-color-scheme: light)').matches))document.body.classList.add('light');
+function toggleSide(){const sd=document.getElementById('side'),ov=document.getElementById('overlay');
+  if(innerWidth<760){const open=sd.classList.toggle('open');ov.classList.toggle('show',open);}
+  else{sd.classList.toggle('hide');ov.classList.remove('show');}}
+function closeSide(){const sd=document.getElementById('side');sd.classList.remove('open');
+  document.getElementById('overlay').classList.remove('show');
+  if(innerWidth>=760)sd.classList.add('hide');}
+function toggleTheme(){document.body.classList.toggle('light');localStorage.setItem('jn_theme',document.body.classList.contains('light')?'light':'dark');}
+function esc(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function md(s){
+  s=esc(s);
+  s=s.replace(/```([\s\S]*?)```/g,(m,c)=>'<pre><code>'+c.trim()+'</code></pre>');
+  s=s.replace(/`([^`]+)`/g,'<code>$1</code>');
+  s=s.replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>').replace(/(^|[^*])\*([^*\n]+)\*/g,'$1<em>$2</em>');
+  s=s.replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g,'<a href="$2" target="_blank" rel="noopener">$1</a>');
+  s=s.replace(/(^|\s)(https?:\/\/[^\s<]+)/g,'$1<a href="$2" target="_blank" rel="noopener">$2</a>');
+  const lines=s.split('\n');let out='',list=null;
+  for(const ln of lines){
+    const t=ln.trim();
+    if(/^#{1,3}\s/.test(t)){if(list){out+='</'+list+'>';list=null;}out+='<h3>'+t.replace(/^#{1,3}\s/,'')+'</h3>';}
+    else if(/^[-•]\s/.test(t)){if(list!=='ul'){if(list)out+='</'+list+'>';out+='<ul>';list='ul';}out+='<li>'+t.replace(/^[-•]\s/,'')+'</li>';}
+    else if(/^\d+[.)]\s/.test(t)){if(list!=='ol'){if(list)out+='</'+list+'>';out+='<ol>';list='ol';}out+='<li>'+t.replace(/^\d+[.)]\s/,'')+'</li>';}
+    else{if(list){out+='</'+list+'>';list=null;}if(t)out+='<p>'+t+'</p>';}
+  }
+  if(list)out+='</'+list+'>';
+  return out;
+}
+function down(){scrollEl.scrollTop=scrollEl.scrollHeight;}
+function addMsg(role,text){
+  document.getElementById('hello').style.display='none';
+  const d=document.createElement('div');d.className='msg '+(role==='user'?'me':'her');
+  if(role==='user'){d.innerHTML='<div class="bubble"></div>';d.firstChild.textContent=text;}
+  else{
+    d.innerHTML='<img class="ava" src="/icon.svg" alt=""><div class="bubble"></div>';
+    const b=d.querySelector('.bubble');b.innerHTML=md(text);
+    const a=document.createElement('div');a.className='acts';
+    const cp=document.createElement('button');cp.textContent='⧉ কপি';cp.onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(text);cp.textContent='✓ কপি হয়েছে';};
+    const sp=document.createElement('button');sp.textContent='🔊 শোনো';sp.onclick=()=>speak(text);
+    a.append(cp,sp);b.appendChild(a);
+  }
+  chat.appendChild(d);down();return d;
+}
+function renderHistory(){
+  const h=document.getElementById('hist');h.innerHTML='';
+  HISTORY.filter(x=>x.role==='user').slice(-20).reverse().forEach(x=>{
+    const b=document.createElement('button');b.textContent='💬 '+x.text;b.title=x.text;
+    b.onclick=()=>{inp.value=x.text;grow();inp.focus();if(innerWidth<760)closeSide();};
+    h.appendChild(b);
+  });
+  if(HISTORY.length){HISTORY.forEach(x=>addMsg(x.role==='user'?'user':'her',x.text));}
+}
+function newChat(){if(innerWidth<760)closeSide();chat.innerHTML='';document.getElementById('hello').style.display='';inp.value='';grow();inp.focus();}
+function ask(q){inp.value=q;send();}
+function grow(){inp.style.height='auto';inp.style.height=Math.min(inp.scrollHeight,140)+'px';document.getElementById('send').style.display=inp.value.trim()?'block':'none';}
+inp.addEventListener('input',grow);
+inp.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send();}});
+async function send(){
+  const text=inp.value.trim();if(!text||busy)return;
+  busy=true;inp.value='';grow();addMsg('user',text);HISTORY.push({role:'user',text});renderHistOnly();
+  const wait=document.createElement('div');wait.className='msg her';
+  wait.innerHTML='<img class="ava" src="/icon.svg" alt=""><div class="bubble"><span class="dots"><span></span><span></span><span></span></span></div>';
+  chat.appendChild(wait);down();setStatus(voiceMode?'জান্নাতি ভাবছে...':'');
+  let reply='';
+  try{
+    const r=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({message:text,history:HISTORY.slice(-30)})});
+    const d=await r.json();reply=d.reply||'দুঃখিত, আবার চেষ্টা করো।';
+  }catch(e){reply='সংযোগে সমস্যা হয়েছে, আবার চেষ্টা করো।';}
+  wait.remove();addMsg('her',reply);HISTORY.push({role:'jannati',text:reply});localStorage.setItem('jn_history',JSON.stringify(HISTORY.slice(-60)));busy=false;
+  if(ttsOn||voiceMode){speak(reply,()=>{if(voiceMode)startListening();});}
+  else if(voiceMode){startListening();}
+}
+function renderHistOnly(){const keep=chat.innerHTML;const h=document.getElementById('hist');h.innerHTML='';
+  HISTORY.filter(x=>x.role==='user').slice(-20).reverse().forEach(x=>{const b=document.createElement('button');b.textContent='💬 '+x.text;b.onclick=()=>{inp.value=x.text;grow();inp.focus();};h.appendChild(b);});}
+/* ---- voice: native Android bridge first, Web Speech fallback ---- */
+const native=()=>window.JannatiAndroid||null;
+function setStatus(t){const v=document.getElementById('vstatus');v.textContent=t;v.style.display=t?'block':'none';
+  document.getElementById('subtitle').textContent=t||'তোমার AI assistant';}
+function cleanForSpeech(s){return s
+  .replace(/\[([^\]]+)\]\(https?:[^)]+\)/g,'$1')
+  .replace(/https?:\/\/\S+/g,'')
+  .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu,'')
+  .replace(/[*#`_>•]/g,'')
+  .replace(/\s+/g,' ').trim().slice(0,1600);}
+let ttsDoneCb=null;
+/* Pick the most natural female Bengali voice the device offers. */
+function pickVoice(){
+  const voices=speechSynthesis.getVoices();if(!voices.length)return null;
+  const female=/female|woman|মহিলা|নারী|zira|samantha|veena|priya|ananya|kajal|swara/i;
+  const male=/\bmale\b|\bman\b|পুরুষ|david|ravi|hemant/i;
+  let best=null,bestScore=-1e9;
+  for(const v of voices){
+    const lang=(v.lang||'').toLowerCase().replace('_','-'),name=(v.name||'').toLowerCase();
+    let sc=0;
+    if(lang==='bn-bd')sc+=100;else if(lang==='bn-in')sc+=80;else if(lang.startsWith('bn'))sc+=60;
+    else if(lang.startsWith('hi'))sc+=5;else continue;
+    if(female.test(name))sc+=40;
+    if(male.test(name))sc-=60;
+    if(/natural|neural|wavenet|premium|enhanced|google/.test(name))sc+=25;
+    if(/network|online/.test(name))sc+=10;
+    if(v.localService)sc-=5;
+    if(sc>bestScore){bestScore=sc;best=v;}
+  }
+  return best;
+}
+if('speechSynthesis' in window)speechSynthesis.onvoiceschanged=()=>{};
+function speak(text,done){
+  ttsDoneCb=done||null;const t=cleanForSpeech(text);if(!t){if(done)done();return;}
+  if(native()&&native().speak){setStatus('🔊 জান্নাতি বলছে...');native().speak(t);return;}
+  if(!('speechSynthesis' in window)){if(done)done();return;}
+  speechSynthesis.cancel();
+  const voice=pickVoice();
+  /* Sentence-by-sentence queue sounds far less robotic than one long block. */
+  const chunks=t.match(/[^।.!?\n]+[।.!?]?/g)||[t];
+  let pending=chunks.length;
+  const finish=()=>{if(--pending<=0){setStatus('');if(ttsDoneCb){const c=ttsDoneCb;ttsDoneCb=null;c();}}};
+  chunks.forEach(chunk=>{
+    const u=new SpeechSynthesisUtterance(chunk.trim());
+    u.lang=(voice&&voice.lang)||'bn-BD';
+    if(voice)u.voice=voice;
+    u.pitch=1.12;   /* warm feminine tone */
+    u.rate=0.92;    /* slightly slow, natural Bangla pace */
+    u.volume=1;
+    u.onend=u.onerror=finish;
+    speechSynthesis.speak(u);
+  });
+  setStatus('🔊 জান্নাতি বলছে...');
+}
+window.__jnOnTtsDone=function(){setStatus('');if(ttsDoneCb){const c=ttsDoneCb;ttsDoneCb=null;c();}};
+function stopSpeak(){if(native()&&native().stopSpeak)native().stopSpeak();if('speechSynthesis' in window)speechSynthesis.cancel();ttsDoneCb=null;}
+function updateVoiceUI(){
+  document.getElementById('micBtn').classList.toggle('on',listening);
+  document.getElementById('voiceModeBtn').classList.toggle('on',voiceMode);
+  document.getElementById('ttsBtn').classList.toggle('on',ttsOn);
+  document.getElementById('ttsBtn').textContent=ttsOn?'🔊':'🔇';
+}
+function startListening(){
+  if(listening||busy)return;
+  if(native()&&native().startListening){listening=true;updateVoiceUI();setStatus('🎤 শুনছি... বাংলায় বলো');native().startListening();return;}
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){setStatus('এই browser-এ voice নেই — Jannati app ব্যবহার করো');voiceMode=false;updateVoiceUI();return;}
+  recog=new SR();recog.lang='bn-BD';recog.interimResults=true;recog.continuous=false;
+  recog.onresult=e=>{
+    let fin='',inter='';
+    for(const r of e.results){if(r.isFinal)fin+=r[0].transcript;else inter+=r[0].transcript;}
+    inp.value=fin||inter;grow();
+    if(fin.trim()){listening=false;updateVoiceUI();setStatus('');send();}
+  };
+  recog.onerror=e=>{listening=false;updateVoiceUI();setStatus(e.error==='not-allowed'?'Microphone permission দাও':'আবার বলো...');if(voiceMode&&e.error!=='not-allowed')setTimeout(startListening,900);};
+  recog.onend=()=>{if(listening){listening=false;updateVoiceUI();if(voiceMode&&!busy&&!inp.value.trim())setTimeout(startListening,600);}};
+  listening=true;updateVoiceUI();setStatus('🎤 শুনছি... বাংলায় বলো');
+  try{recog.start();}catch(e){listening=false;updateVoiceUI();}
+}
+function stopListening(){
+  listening=false;updateVoiceUI();setStatus('');
+  if(native()&&native().stopListening)native().stopListening();
+  if(recog){try{recog.stop();}catch(e){}recog=null;}
+}
+window.__jnOnSpeech=function(text,isFinal){
+  inp.value=text;grow();
+  if(isFinal&&text.trim()){listening=false;updateVoiceUI();setStatus('');send();}
+};
+window.__jnOnSpeechError=function(msg){
+  listening=false;updateVoiceUI();
+  if(voiceMode){setStatus('আবার বলো...');setTimeout(()=>{if(voiceMode)startListening();},900);}
+  else setStatus(msg||'শুনতে পাইনি, আবার বলো');
+};
+function toggleMic(){if(listening)stopListening();else{stopSpeak();startListening();}}
+function toggleVoiceMode(){
+  voiceMode=!voiceMode;updateVoiceUI();
+  if(voiceMode){ttsOn=true;localStorage.setItem('jn_tts','1');updateVoiceUI();stopSpeak();startListening();}
+  else{stopListening();stopSpeak();setStatus('');}
+}
+function toggleTts(){ttsOn=!ttsOn;localStorage.setItem('jn_tts',ttsOn?'1':'0');if(!ttsOn)stopSpeak();updateVoiceUI();}
+/* PWA install */
+
+let promptEv=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();promptEv=e;document.getElementById('installBtn').style.display='block';});
+document.getElementById('installBtn').onclick=async()=>{if(promptEv){promptEv.prompt();await promptEv.userChoice;promptEv=null;document.getElementById('installBtn').style.display='none';}};
+renderHistory();updateVoiceUI();grow();
+</script>
+</body>
+</html>

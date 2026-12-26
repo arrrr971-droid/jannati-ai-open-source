@@ -12,7 +12,7 @@ Zero npm dependencies — just Node.js 18+.
 ## Run locally
 
 ```bash
-GEMINI_API_KEY=your-key JANNATI_PASSWORD=choose-a-password node server.js
+GEMINI_API_KEY=your-key node server.js
 ```
 
 Then open http://localhost:3000
@@ -22,12 +22,10 @@ Then open http://localhost:3000
 | Variable | Required | Purpose |
 |---|---|---|
 | `GEMINI_API_KEY` | yes | Google Gemini API key (get one free from Google AI Studio) |
-| `JANNATI_PASSWORD` | recommended | Password gate so only you can chat |
-| `JANNATI_OWNER_PROFILE` | optional | Private facts about the owner Jannati may use in your private chat. Set it **only** in your hosting env — never commit it to the repo |
 | `GEMINI_MODEL` | optional | Primary model (default `gemini-3.8-flash`, with automatic fallback models) |
 | `PORT` | optional | Port (default 3000) |
 
-**Never commit your API key, password, or owner profile.** They belong only
+**Never commit your API key.** They belong only
 in environment variables. `.env` files are git-ignored.
 
 ## Deploy free (Render)
@@ -47,7 +45,7 @@ A `render.yaml` blueprint is included.
 - Hands-free voice mode: speak Bangla → Jannati replies aloud → listens again
 - Web research with source links when a question needs current information
 - Automatic fallback across Gemini Flash models if one is busy/out of quota
-- Password-gated chat, installable as a PWA
+- Public chat for everyone (no password), protected by per-IP rate limits (20 messages / 10 min) and a global daily cap so one visitor cannot burn the API quota; installable as a PWA
 - `/api/health` endpoint for diagnostics (never exposes the key value)
 
 ## License
