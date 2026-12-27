@@ -112,9 +112,11 @@ function memoryReply(message, facts) {
   const m = String(message).toLowerCase();
   if (/ভুলে যাও|ভুলে যান|forget (that|it|everything|my)/i.test(m))
     return 'ঠিক আছে, তোমার সম্পর্কে মনে রাখা তথ্য ভুলে গেলাম। 🌸 নতুন করে বললে আবার মনে রাখব।';
-  if (/আমার নাম কি|আমার নাম কী|what is my name|what's my name/.test(m))
-    return facts.name ? `তোমার নাম **${facts.name}** — তুমি নিজে বলেছিলে, মনে রেখেছি। 🌸`
+  if (/আমার নাম কি|আমার নাম কী|what is my name|what's my name/.test(m)) {
+    const also = /কোথায় থাকি|where do i live/.test(m) && facts.lives ? ` আর তুমি **${facts.lives}** থাকো` : '';
+    return facts.name ? `তোমার নাম **${facts.name}**${also} — তুমি নিজে বলেছিলে, মনে রেখেছি। 🌸`
       : 'তোমার নাম এখনো বলোনি — বললে এই কথোপকথনে মনে রাখব। 🌸';
+  }
   if (/আমি কোথায় থাকি|আমার বাসা কোথায়|where do i live/.test(m))
     return facts.lives ? `তুমি **${facts.lives}** থাকো — তুমি নিজে বলেছিলে, মনে রেখেছি। 🌸`
       : 'তুমি কোথায় থাকো তা এখনো বলোনি — বললে মনে রাখব। 🌸';
