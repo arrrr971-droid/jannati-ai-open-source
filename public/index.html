@@ -179,7 +179,7 @@ function renderHistory(){
   });
   if(HISTORY.length){HISTORY.forEach(x=>addMsg(x.role==='user'?'user':'her',x.text));}
 }
-function newChat(){if(innerWidth<760)closeSide();chat.innerHTML='';document.getElementById('hello').style.display='';inp.value='';grow();inp.focus();}
+function newChat(){if(innerWidth<760)closeSide();HISTORY.length=0;localStorage.removeItem('jn_history');chat.innerHTML='';document.getElementById('hello').style.display='';inp.value='';grow();inp.focus();renderHistOnly();}
 function ask(q){inp.value=q;send();}
 function grow(){inp.style.height='auto';inp.style.height=Math.min(inp.scrollHeight,140)+'px';document.getElementById('send').style.display=inp.value.trim()?'block':'none';}
 inp.addEventListener('input',grow);
@@ -192,7 +192,7 @@ async function send(){
   chat.appendChild(wait);down();setStatus(voiceMode?'জান্নাতি ভাবছে...':'');
   let reply='';
   try{
-    const r=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({message:text,history:HISTORY.slice(-30)})});
+    const r=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({message:text,history:HISTORY.slice(-40)})});
     const d=await r.json();reply=d.reply||'দুঃখিত, আবার চেষ্টা করো।';
   }catch(e){reply='সংযোগে সমস্যা হয়েছে, আবার চেষ্টা করো।';}
   wait.remove();addMsg('her',reply);HISTORY.push({role:'jannati',text:reply});localStorage.setItem('jn_history',JSON.stringify(HISTORY.slice(-60)));busy=false;

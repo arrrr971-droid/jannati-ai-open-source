@@ -45,6 +45,8 @@ A `render.yaml` blueprint is included.
 
 - Bangla-first chat with markdown rendering, dark/light theme, sidebar history
 - Knows her owner/creator (Mohammed Arafat) and version (Version 2) and states them when asked
+- Trained knowledge (2026-12-27): curated Tradevian/ZEVRAN TECH/Bangladesh facts in the prompt — knowledge added, not model training
+- Conversation memory: real multi-turn context plus remembered user-stated facts (name, where they live, likes, work, "remember…" notes) recalled on ask; facts live in the browser's chat history (last 60 messages, same device), the server keeps no user database; "new chat" clears memory
 - Opens and reads links/websites you share (or a bare domain name) and answers from the page, with SSRF protection against private/local addresses
 - Hands-free voice mode: speak Bangla → Jannati replies aloud → listens again; prefers natural Google/neural Bengali voices and lets you pick a voice in the sidebar
 - Web research with source links when a question needs current information
