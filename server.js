@@ -7,6 +7,9 @@ const fs = require('fs');
 const path = require('path');
 const dns = require('dns').promises;
 const net = require('net');
+// Own small model in SHADOW mode only: predicts beside the real reply and
+// counts agreement; its answer is never sent, so live quality is unchanged.
+const ownModel = require('./own-model');
 
 const PORT = process.env.PORT || 3000;
 // Trim whitespace/quotes that can sneak in when pasting into Render env boxes.
@@ -331,7 +334,7 @@ const MIME = { '.html': 'text/html; charset=utf-8', '.svg': 'image/svg+xml', '.j
 http.createServer(async (req, res) => {
   if (req.method === 'GET' && req.url === '/api/health') {
     res.writeHead(200, { 'Content-Type': 'application/json' });
-    return res.end(JSON.stringify({ ok: true, public: true, version: VERSION, owner: OWNER, urlFetch: true, memory: true, knowledge: '2026-12-27', keySet: !!KEY, keyLength: KEY.length, models: MODELS, lastError }));
+    return res.end(JSON.stringify({ ok: true, public: true, version: VERSION, owner: OWNER, urlFetch: true, memory: true, knowledge: '2026-12-27', ownModel: ownModel.shadowHealth(), keySet: !!KEY, keyLength: KEY.length, models: MODELS, lastError }));
   }
   if (req.method === 'POST' && req.url === '/api/chat') {
     const limited = rateLimited(req);
@@ -348,6 +351,7 @@ http.createServer(async (req, res) => {
         const reply = memoryReply(String(message), facts) || identityReply(String(message), facts)
           || await gemini(await withPageContent(String(message)), history, facts)
           || 'দুঃখিত, এখন উত্তর দিতে পারছি না। GEMINI_API_KEY বসানো আছে কিনা দেখো, একটু পরে আবার চেষ্টা করো।';
+        ownModel.shadowObserve(String(message), reply); // shadow only, reply unchanged
         res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
         res.end(JSON.stringify({ reply }));
       } catch (e) {

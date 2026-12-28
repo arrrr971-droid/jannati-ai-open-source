@@ -7,7 +7,11 @@ Zero npm dependencies — just Node.js 18+.
 
 > Honest note: Jannati is your own assistant (name, identity, memory and rules
 > are yours to configure), and it talks through Google's Gemini API.
-> Training a model from scratch is not part of this project.
+> A tiny own model (Naive Bayes, 520 curated Bengali examples, 17 intents)
+> now runs beside Gemini in **shadow mode only** (`own-model.js` +
+> `model/model.json`): it predicts and counts agreement in `/api/health`,
+> but its answer is never sent to the user, so live quality is unchanged.
+> Set `JANNATI_OWN_MODEL_SHADOW=0` to disable it.
 
 ## Run locally
 
