@@ -39,7 +39,9 @@ const spots = [
   ['তোমার মালিকের নাম কি', 'owner', true],
   ['Tradevian commission কত', 'tradevian_commission', true],
   ['ঢাকার বাইরে delivery charge কত', 'tradevian_delivery', true],
-  ['আজকের আবহাওয়া কেমন', null, false],
+  // 2026-12-29 general batch: weather is now in-scope as live-info honesty
+  // (accepted, but the answer says it cannot know live weather).
+  ['আজকের আবহাওয়া কেমন', 'live_info_honesty', true],
   ['ক্রিকেট খেলায় কে জিতলো', null, false],
 ];
 for (const [q, intent, accepted] of spots) {

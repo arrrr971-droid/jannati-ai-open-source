@@ -1,3 +1,90 @@
+# Jannati own small model — general-topic batch (2026-12-29, DEPLOYED TO SHADOW)
+
+## Status: DEPLOYED TO SHADOW (2026-12-29, Mohammed approved)
+- Mohammed approved deploying this batch into shadow mode on 2026-12-29.
+  `../own-model.js` loads `model/model.json` at startup; it predicts beside
+  each chat turn and counts accepted/rejected + agree/disagree only. Its
+  answers are **never sent to users** — visible replies still come from
+  instant answers / Gemini (Version 2 unchanged), so live quality cannot drop.
+- Verify at `/api/health`: `ownModel.mode="shadow"`, `trainedOn=772`,
+  `intents=29`, gate confidence >= 0.999, unseen-word ratio <= 0.34.
+- Backups of the previous state: `dataset.jsonl.bak-2026-12-29`,
+  `model.json.bak-2026-12-29`, `evaluation.json.bak-2026-12-29`
+  (520 examples / 17 intents). The original 520 examples and answers are
+  unchanged (verified byte-identical prefix of the new dataset).
+
+## What was added
+- **772 examples total (+252), 29 intents (+12 general)**. New general
+  intents, 21 examples each: `bd_general_facts` (currency/language/8
+  divisions/national days/2022 census population), `study_math_help`,
+  `cv_job_tips`, `money_saving_tips`, `mobile_internet_help`,
+  `cooking_help`, `health_general` (disclaimer + doctor/emergency routing,
+  no diagnosis/dose), `live_info_honesty` (weather/time/date: cannot know
+  live, never invents), `joke_story_poem`, `translation_writing_help`,
+  `online_safety`, `english_learning`. Open-ended questions route to the
+  main assistant in the curated answer. No payment numbers, invented
+  prices/stock/warranty, or owner-identity changes.
+- Topic coverage vs the general-assistant goal: now covered (at curated-
+  answer level only) — Bangladesh basic facts, study/math routing, jobs/CV,
+  saving, phone/internet basics, cooking routing, general health routing,
+  live-info honesty, jokes/stories/poems routing, translation/writing
+  routing, online safety, English learning, plus the earlier
+  Tradevian/ZEVRAN/identity topics. Still missing: general knowledge
+  (science/history/geography beyond BD basics), sports/news/live scores,
+  travel/transport, relationships/family advice, religion questions,
+  technology how-tos beyond phone basics, agriculture, legal/government
+  services, entertainment recommendations, personal memory questions —
+  and, fundamentally, free-text generation/reasoning: this is still an
+  intent classifier returning one curated answer per intent, not an LLM
+  and not Gemini/Muse quality.
+
+## Measured results (2026-12-29, rerun-verified) — with caveats
+- Leave-one-out accuracy: **91.1% (703/772)**, failures 69, all in the old
+  business/identity intents (worst: tradevian_payment 11, identity 9,
+  tradevian_trust 9); the 12 new general intents had **0 LOO failures**.
+- Gate re-chosen by the same stated rule (LOO accepted-accuracy >= 93% and
+  OOD rejection >= 85%, then max coverage): confidence >= **0.999** AND
+  unseen-word ratio <= **0.34** (was 0.995 / 0.50). With it: LOO coverage
+  **80.2%**, accuracy among accepted **96.4%**.
+- Held-out known questions: **58** (34 old + 24 new, 2 per intent), raw
+  accuracy **100% (58/58)**; gate accepts 53/58, all accepted correct.
+- Out-of-scope: the OOD set was rewritten (30 questions) because weather,
+  cooking, math, jokes, time/date, English and population moved in-scope;
+  old OOD list is preserved in `evaluation.json.bak-2026-12-29`.
+  **27/30 rejected (90%)**. Wrongly accepted, not hidden: "আমার বয়স কত
+  বলতে পারো" (-> capability), "ভিসা পাবো কিনা নিশ্চিত বলো"
+  (-> unknown_price), "মোবাইল রিচার্জ করে দাও আমার নম্বরে"
+  (-> mobile_internet_help; answer gives troubleshooting, does not recharge).
+- Natural-phrasing spot checks (14 short general questions not in training,
+  e.g. "কাল বৃষ্টি হবে?", "একটা জোকস বলো", "ইংরেজি শিখতে চাই"): 11 accepted
+  with the correct intent, 3 rejected to fallback ("CV বানাতে চাই",
+  "টাকা জমাবো কিভাবে", "জ্বর হলে কি করবো"), 0 wrongly accepted. Old
+  business spot checks still correct (commission 10%, seller register link,
+  delivery ৳80/৳110); cricket/sinema questions still rejected.
+- JS port proof `shadow_test.js` updated for the new scope (weather spot
+  now expects `live_info_honesty` accepted): JS == Python on all 58
+  held-out and 30 OOD, all spot checks pass. This ran locally only.
+- **Honesty caveats (why these numbers are optimistic):** training,
+  held-out and OOD questions were all written by the same author; the new
+  general examples are deliberately keyword-dense/repetitive (a first
+  natural-phrasing draft of 16 intents x 15 failed the gate rule outright:
+  LOO 77.5%, no threshold met accepted-accuracy >= 93% + OOD >= 85%), so
+  0 LOO failures on new intents reflects that repetition, not real-user
+  performance. The gate was selected on the same LOO + OOD sets reported
+  here. Real user questions from shadow traffic are needed for an
+  unbiased estimate; expect lower coverage/accuracy on natural phrasing,
+  with rejections falling back to Gemini rather than wrong answers.
+
+## Next steps
+1. Collect real shadow stats (accepted/rejected, agree/disagree) on this
+   772-example model; visible replies stay Gemini.
+2. Grow toward 1,000 examples with the missing general areas above and
+   more natural, less keyword-dense phrasings (accepting lower offline
+   numbers), ideally from real shadow disagreements/unknowns.
+3. Re-tune the gate on real traffic; only then consider gated direct answers.
+
+---
+
 # Jannati own small model — Step 4: shadow test (2026-12-28)
 
 ## Shadow mode (live, does not answer users)
